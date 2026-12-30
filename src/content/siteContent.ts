@@ -12,8 +12,8 @@ export const LINKEDIN_URL = 'https://www.linkedin.com/in/crral/';
 export const PORTRAIT_IMAGE = '/assets/aistudio/Portrait_001_071d6ca7.png';
 export const PORTRAIT_ALT = 'Portrait of Oscar Corral';
 
-export const CONTACT_EMAIL = 'hello@example.com';
-export const FORM_ENDPOINT = '';
+export const CONTACT_EMAIL = 'uxcorral@gmail.com';
+export const FORM_ENDPOINT = 'https://formspree.io/f/mljnvjkp';
 
 export const HIDE_PLACEHOLDER_PROJECTS = false;
 
@@ -388,7 +388,7 @@ export const SITE_CONTENT = {
   wordmark: {
     firstLine: 'oscar',
     secondLine: 'corral',
-    href: '#top',
+    href: '/#top',
     ariaLabel: 'Oscar Corral, home',
   },
   navigation: {
@@ -400,21 +400,21 @@ export const SITE_CONTENT = {
       {
         id: 'home',
         label: 'Home',
-        href: '#top',
+        href: '/#top',
         external: false,
         sectionId: 'top',
       },
       {
         id: 'projects',
         label: 'Projects',
-        href: '#projects',
+        href: '/#projects',
         external: false,
         sectionId: 'projects',
       },
       {
         id: 'about',
         label: 'About',
-        href: '#about',
+        href: '/#about',
         external: false,
         sectionId: 'about',
       },
@@ -518,7 +518,7 @@ export const SITE_CONTENT = {
     messages: {
       mailtoPrefix:
         "Your email app should open with your message. If it doesn't, email me at ",
-      success: 'Thanks. Your message was sent.',
+      success: 'Your message was sent successfully',
       failurePrefix:
         "Your message couldn't be sent. Try again, or email me at ",
     },

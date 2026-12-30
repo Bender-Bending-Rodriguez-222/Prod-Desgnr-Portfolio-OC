@@ -96,6 +96,7 @@ export function MobileMenu({
     const mediaQuery = window.matchMedia('(min-width: 1024px)');
     const handleMediaChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
+        skipReturnFocusRef.current = true;
         onClose();
       }
     };
@@ -174,6 +175,15 @@ export function MobileMenu({
                       href={item.href}
                       aria-current={isActive ? 'page' : undefined}
                       onClick={(event) => {
+                        if (
+                          event.metaKey ||
+                          event.ctrlKey ||
+                          event.shiftKey ||
+                          event.altKey ||
+                          event.button !== 0
+                        ) {
+                          return;
+                        }
                         event.preventDefault();
                         onClose();
                         if (item.sectionId) {

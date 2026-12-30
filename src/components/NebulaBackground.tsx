@@ -23,6 +23,7 @@ interface NebulaController {
 function startNebula(
   canvas: HTMLCanvasElement,
   getTheme: () => Theme,
+  onContextLostChange?: (lost: boolean) => void,
 ): NebulaController | null {
   const gl = canvas.getContext('webgl', {
     alpha: true,
@@ -231,10 +232,12 @@ void main() {
     currentVertShader = null;
     currentFragShader = null;
     U = null;
+    onContextLostChange?.(true);
   };
   const restored = () => {
     if (stopped) return;
     if (setup()) {
+      onContextLostChange?.(false);
       resize();
       update();
     }
@@ -278,6 +281,7 @@ export function NebulaBackground({ theme }: NebulaBackgroundProps) {
   const themeRef = useRef<Theme>(theme);
   const controllerRef = useRef<NebulaController | null>(null);
   const [useFallback, setUseFallback] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
     themeRef.current = theme;
@@ -290,7 +294,7 @@ export function NebulaBackground({ theme }: NebulaBackgroundProps) {
       return;
     }
 
-    const controller = startNebula(canvas, () => themeRef.current);
+    const controller = startNebula(canvas, () => themeRef.current, setContextLost);
     if (!controller) {
       setUseFallback(true);
       return;
@@ -313,10 +317,18 @@ export function NebulaBackground({ theme }: NebulaBackgroundProps) {
   }
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="nebula-band"
-    />
+    <>
+      {contextLost && (
+        <div
+          aria-hidden="true"
+          className="nebula-band nebula-fallback"
+        />
+      )}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className={contextLost ? 'nebula-band invisible' : 'nebula-band'}
+      />
+    </>
   );
 }

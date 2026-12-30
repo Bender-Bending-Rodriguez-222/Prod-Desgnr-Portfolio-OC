@@ -250,11 +250,6 @@ export default function App() {
   const isNotFoundPage = !isPreviewImage && !isHomePage && !isCaseStudyPage;
 
   useEffect(() => {
-    if (isPreviewImage) {
-      document.title = SITE_TITLE;
-      return;
-    }
-
     const pageTitle = activeProject
       ? `${activeProject.title} | Oscar Corral`
       : isNotFoundPage
@@ -285,13 +280,16 @@ export default function App() {
     );
 
     const baseUrl = SITE_URL.trim().replace(/\/+$/, '');
-    if (baseUrl && !isNotFoundPage) {
+    if (baseUrl && !isNotFoundPage && !isPreviewImage) {
       const pagePath = activeProject
         ? `${CASE_STUDY_PREFIX}${activeProject.slug}`
         : HOME_PATH;
       const canonical = `${baseUrl}${pagePath}`;
       setCanonicalHref(canonical);
       setMetaContent('meta[property="og:url"]', canonical, 'property', 'og:url');
+    } else {
+      document.querySelector('link[rel="canonical"]')?.remove();
+      document.querySelector('meta[property="og:url"]')?.remove();
     }
   }, [activeProject, isNotFoundPage, isPreviewImage]);
 
