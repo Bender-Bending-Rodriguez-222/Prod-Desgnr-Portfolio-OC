@@ -131,7 +131,7 @@ export function ContactDialog({
         {subtext}
       </p>
 
-      <ContactForm variant="dialog" />
+      <ContactForm variant="dialog" isActive={isOpen} />
     </dialog>
   );
 }

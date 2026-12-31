@@ -14,6 +14,7 @@ export const PORTRAIT_ALT = 'Portrait of Oscar Corral';
 
 export const CONTACT_EMAIL = 'uxcorral@gmail.com';
 export const FORM_ENDPOINT = 'https://formspree.io/f/mljnvjkp';
+export const RECAPTCHA_SITE_KEY = '6LfMYlUuAAAAAAYlcwK-PfnKzfvCYLiH4zR_Rlqd';
 
 export const HIDE_PLACEHOLDER_PROJECTS = false;
 

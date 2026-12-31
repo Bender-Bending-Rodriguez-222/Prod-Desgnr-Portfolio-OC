@@ -1,7 +1,15 @@
-import { useId, useRef, useState, type FormEvent, type RefObject } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type RefObject,
+} from 'react';
 import {
   CONTACT_EMAIL,
   FORM_ENDPOINT,
+  RECAPTCHA_SITE_KEY,
   SITE_CONTENT,
 } from '../content/siteContent';
 import { Button } from './Button';
@@ -22,14 +30,146 @@ type StatusState =
   | { kind: 'idle' }
   | { kind: 'mailto' }
   | { kind: 'success' }
-  | { kind: 'failure' };
+  | { kind: 'failure' }
+  | { kind: 'cooldown' };
 
 interface ContactFormProps {
   variant?: 'section' | 'dialog';
   nameInputRef?: RefObject<HTMLInputElement | null>;
+  isActive?: boolean;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_SUBMIT_MS = 2500;
+const SUBMIT_COOLDOWN_MS = 30_000;
+const COOLDOWN_STORAGE_KEY = 'oscar-corral-contact-last-sent';
+const COOLDOWN_MESSAGE = 'Please wait a moment before sending another message.';
+
+interface Grecaptcha {
+  ready: (callback: () => void) => void;
+  execute: (siteKey: string, options: { action: string }) => Promise<string>;
+}
+
+declare global {
+  interface Window {
+    grecaptcha?: Grecaptcha;
+  }
+}
+
+const RECAPTCHA_SCRIPT_ID = 'google-recaptcha-v3-script';
+let recaptchaLoadPromise: Promise<Grecaptcha> | null = null;
+
+function loadRecaptcha(siteKey: string): Promise<Grecaptcha> {
+  if (window.grecaptcha && typeof window.grecaptcha.execute === 'function') {
+    return Promise.resolve(window.grecaptcha);
+  }
+  if (recaptchaLoadPromise) {
+    return recaptchaLoadPromise;
+  }
+
+  recaptchaLoadPromise = new Promise<Grecaptcha>((resolve, reject) => {
+    let settled = false;
+    const fail = (message: string) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      recaptchaLoadPromise = null;
+      reject(new Error(message));
+    };
+
+    const timer = window.setTimeout(() => {
+      fail('reCAPTCHA timed out.');
+    }, 10_000);
+
+    const handleLoad = () => {
+      if (settled) return;
+      if (window.grecaptcha && typeof window.grecaptcha.execute === 'function') {
+        settled = true;
+        window.clearTimeout(timer);
+        resolve(window.grecaptcha);
+      } else {
+        fail('reCAPTCHA failed to initialize.');
+      }
+    };
+
+    const existing = document.getElementById(
+      RECAPTCHA_SCRIPT_ID,
+    ) as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener('load', handleLoad, { once: true });
+      existing.addEventListener(
+        'error',
+        () => fail('reCAPTCHA failed to load.'),
+        { once: true },
+      );
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.id = RECAPTCHA_SCRIPT_ID;
+    script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(
+      siteKey,
+    )}`;
+    script.async = true;
+    script.defer = true;
+    script.addEventListener('load', handleLoad, { once: true });
+    script.addEventListener(
+      'error',
+      () => {
+        script.remove();
+        fail('reCAPTCHA failed to load.');
+      },
+      { once: true },
+    );
+    document.head.appendChild(script);
+  });
+
+  return recaptchaLoadPromise;
+}
+
+async function getRecaptchaToken(siteKey: string): Promise<string> {
+  const grecaptcha = await loadRecaptcha(siteKey);
+  return new Promise<string>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error('reCAPTCHA verification timed out.'));
+    }, 10_000);
+
+    grecaptcha.ready(() => {
+      grecaptcha
+        .execute(siteKey, { action: 'submit' })
+        .then((token) => {
+          window.clearTimeout(timer);
+          if (!token) {
+            reject(new Error('Empty reCAPTCHA token.'));
+            return;
+          }
+          resolve(token);
+        })
+        .catch((error) => {
+          window.clearTimeout(timer);
+          reject(error);
+        });
+    });
+  });
+}
+
+function readLastSentAt(): number {
+  try {
+    const raw = window.localStorage.getItem(COOLDOWN_STORAGE_KEY);
+    const parsed = raw ? Number(raw) : 0;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeLastSentAt(timestamp: number): void {
+  try {
+    window.localStorage.setItem(COOLDOWN_STORAGE_KEY, String(timestamp));
+  } catch {
+    // Ignore storage errors in restricted browsing contexts.
+  }
+}
 
 function validateField(
   field: keyof FormValues,
@@ -52,6 +192,7 @@ function validateField(
 export function ContactForm({
   variant = 'section',
   nameInputRef,
+  isActive = true,
 }: ContactFormProps) {
   const idPrefix = useId();
   const nameId = `${idPrefix}-name`;
@@ -69,6 +210,20 @@ export function ContactForm({
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const resolvedNameRef = nameInputRef ?? localNameRef;
+  const openedAtRef = useRef<number>(Date.now());
+  const lastSentAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (isActive) {
+      openedAtRef.current = Date.now();
+      const siteKey = RECAPTCHA_SITE_KEY.trim();
+      if (siteKey.length > 0 && FORM_ENDPOINT.trim().length > 0) {
+        loadRecaptcha(siteKey).catch(() => {
+          // Handled on submit so blocked scripts show the standard failure message.
+        });
+      }
+    }
+  }, [isActive]);
 
   const [values, setValues] = useState<FormValues>({
     name: '',
@@ -148,6 +303,17 @@ export function ContactForm({
       return;
     }
 
+    if (Date.now() - openedAtRef.current < MIN_SUBMIT_MS) {
+      return;
+    }
+
+    const lastSentAt = Math.max(lastSentAtRef.current, readLastSentAt());
+    if (lastSentAt > 0 && Date.now() - lastSentAt < SUBMIT_COOLDOWN_MS) {
+      setErrors({});
+      setStatus({ kind: 'cooldown' });
+      return;
+    }
+
     setErrors({});
     const trimmedName = values.name.trim();
     const trimmedEmail = values.email.trim();
@@ -175,20 +341,30 @@ export function ContactForm({
     setStatus({ kind: 'idle' });
 
     try {
+      const payload: Record<string, string> = {
+        name: trimmedName,
+        email: trimmedEmail,
+        message: trimmedMessage,
+      };
+
+      const siteKey = RECAPTCHA_SITE_KEY.trim();
+      if (siteKey.length > 0) {
+        payload['g-recaptcha-response'] = await getRecaptchaToken(siteKey);
+      }
+
       const response = await fetch(FORM_ENDPOINT, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          name: trimmedName,
-          email: trimmedEmail,
-          message: trimmedMessage,
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (response.ok) {
+        const sentAt = Date.now();
+        lastSentAtRef.current = sentAt;
+        writeLastSentAt(sentAt);
         setValues({ name: '', email: '', message: '' });
         setStatus({ kind: 'success' });
       } else {
@@ -382,7 +558,41 @@ export function ContactForm({
               .
             </p>
           )}
+          {status.kind === 'cooldown' && (
+            <p className="contact-status-text">{COOLDOWN_MESSAGE}</p>
+          )}
         </div>
+        {RECAPTCHA_SITE_KEY && FORM_ENDPOINT && (
+          <p className="contact-recaptcha-note">
+            This site is protected by reCAPTCHA and the Google{' '}
+            <a
+              href="https://policies.google.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="contact-recaptcha-link"
+            >
+              Privacy Policy
+              <span className="sr-only">
+                {' '}
+                {SITE_CONTENT.externalLinkHint}
+              </span>
+            </a>{' '}
+            and{' '}
+            <a
+              href="https://policies.google.com/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="contact-recaptcha-link"
+            >
+              Terms of Service
+              <span className="sr-only">
+                {' '}
+                {SITE_CONTENT.externalLinkHint}
+              </span>
+            </a>{' '}
+            apply.
+          </p>
+        )}
       </div>
     </form>
   );

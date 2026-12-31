@@ -1181,6 +1181,24 @@ html[data-theme="light"] body {
   opacity: 0.72;
 }
 
+.contact-recaptcha-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-body);
+}
+
+.contact-recaptcha-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Hide floating badge only because required disclosure is rendered in ContactForm */
+.grecaptcha-badge {
+  visibility: hidden !important;
+}
+
 /* Native Contact Dialog */
 dialog.contact-native-dialog {
   margin: auto;
