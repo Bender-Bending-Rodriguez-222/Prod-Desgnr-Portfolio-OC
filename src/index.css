@@ -179,7 +179,7 @@
     scroll-behavior: smooth;
     scroll-padding-top: var(--header-height);
     overflow-x: clip;
-    transition: background-color 200ms ease, color 200ms ease;
+    transition: background-color 625ms ease, color 625ms ease;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -190,7 +190,7 @@
     background-color: var(--color-bg);
     color: var(--color-body);
     overflow-x: clip;
-    transition: background-color 200ms ease, color 200ms ease;
+    transition: background-color 625ms ease, color 625ms ease;
   }
 
   :focus-visible {
@@ -268,7 +268,7 @@
   letter-spacing: -0.025em;
   color: var(--color-heading);
   text-align: left;
-  transition: color 200ms ease;
+  transition: color 625ms ease;
 }
 
 .wordmark-square {
@@ -298,7 +298,7 @@
   backdrop-filter: blur(16px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease, background-color 200ms ease;
+  transition: opacity 200ms ease, background-color 625ms ease;
 }
 
 .wordmark-link.is-scrolled::before {
@@ -334,7 +334,7 @@
   box-shadow: var(--color-glass-shadow);
   -webkit-backdrop-filter: blur(14px) saturate(170%);
   backdrop-filter: blur(14px) saturate(170%);
-  transition: border-color 200ms ease, box-shadow 200ms ease, color 200ms ease, background-color 200ms ease;
+  transition: border-color 625ms ease, box-shadow 625ms ease, color 625ms ease, background-color 625ms ease;
 }
 
 .nav-pill {
@@ -346,7 +346,7 @@
 .nav-link {
   position: relative;
   color: var(--color-nav-inactive);
-  transition: color 200ms ease;
+  transition: color 625ms ease;
 }
 
 .nav-link::before {
@@ -390,7 +390,7 @@
   align-items: center;
   gap: 7px;
   color: var(--color-nav-inactive);
-  transition: color 200ms ease;
+  transition: color 625ms ease;
 }
 
 .nav-mobile-link:hover,
@@ -441,7 +441,7 @@
   background-image: var(--cta-face);
   box-shadow: var(--theme-thumb-shadow);
   transform: translateX(0);
-  transition: transform 250ms ease-out;
+  transition: transform 625ms ease-out;
   pointer-events: none;
 }
 
@@ -457,7 +457,7 @@
   transform: translate(-50%, -50%);
   color: var(--color-nav-inactive);
   pointer-events: none;
-  transition: color 200ms ease;
+  transition: color 625ms ease;
 }
 
 .theme-switch-icon-sun {
@@ -502,7 +502,7 @@
   background-color: var(--color-mobile-overlay);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  transition: opacity 200ms ease, background-color 200ms ease;
+  transition: opacity 200ms ease, background-color 625ms ease;
 }
 
 /* Hero-Scoped Blue Glow & Seam-Centered Crimson Glow */
@@ -750,7 +750,7 @@
   border-radius: 11px;
   border: 1px solid var(--color-border);
   background-image: var(--color-card-bg);
-  transition: transform 200ms ease, border-color 200ms ease, background-color 200ms ease;
+  transition: transform 200ms ease, border-color 625ms ease, background-color 625ms ease;
 }
 
 .project-card:has(.project-card-link:focus-visible) {
@@ -942,7 +942,7 @@ html[data-theme="light"] body {
   border-radius: 11px;
   border: 1px solid var(--color-border);
   background-image: var(--color-card-bg);
-  transition: background-color 200ms ease, border-color 200ms ease;
+  transition: background-color 625ms ease, border-color 625ms ease;
 }
 
 .about-portrait-glow {
@@ -972,7 +972,7 @@ html[data-theme="light"] body {
   font-size: 12px;
   line-height: 1.25;
   color: var(--color-body);
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  transition: background-color 625ms ease, border-color 625ms ease, color 625ms ease;
 }
 
 .about-section-glow {
@@ -999,7 +999,7 @@ html[data-theme="light"] body {
   font-size: 14px;
   line-height: 1.4;
   color: var(--color-heading);
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  transition: background-color 625ms ease, border-color 625ms ease, color 625ms ease;
 }
 
 .about-tool-chip {
@@ -1010,7 +1010,7 @@ html[data-theme="light"] body {
   font-size: 14px;
   line-height: 1.4;
   color: var(--color-heading);
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  transition: background-color 625ms ease, border-color 625ms ease, color 625ms ease;
 }
 
 /* Contact Section & Form */
@@ -1106,7 +1106,7 @@ html[data-theme="light"] body {
   border-radius: 11px;
   border: 1px solid var(--color-border);
   background-image: var(--color-card-bg);
-  transition: background-color 200ms ease, border-color 200ms ease;
+  transition: background-color 625ms ease, border-color 625ms ease;
 }
 
 .contact-card.contact-card-glass {
@@ -1127,7 +1127,7 @@ html[data-theme="light"] body {
   font-size: 16px;
   line-height: 1.4;
   color: var(--color-heading);
-  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+  transition: border-color 625ms ease, background-color 625ms ease, color 625ms ease;
 }
 
 .contact-card-glass .contact-field {
@@ -1262,7 +1262,7 @@ dialog.contact-native-dialog::backdrop {
   font-size: 16px;
   line-height: 1.4;
   color: var(--color-nav-inactive);
-  transition: border-color 200ms ease, color 200ms ease;
+  transition: border-color 625ms ease, color 625ms ease;
 }
 
 .site-footer-inner {
@@ -1413,7 +1413,7 @@ dialog.contact-native-dialog::backdrop {
 /* Case Study Page */
 .case-study-back-link {
   position: relative;
-  transition: color 200ms ease;
+  transition: color 625ms ease;
 }
 
 .case-study-back-link::before {
@@ -1464,7 +1464,7 @@ dialog.contact-native-dialog::backdrop {
   border: 1px solid var(--color-border);
   background-image: var(--color-card-bg);
   perspective: 1200px;
-  transition: background-color 200ms ease, border-color 200ms ease;
+  transition: background-color 625ms ease, border-color 625ms ease;
 }
 
 @media (min-width: 768px) {
@@ -1541,7 +1541,7 @@ dialog.contact-native-dialog::backdrop {
   border: 1px solid var(--color-border);
   background-image: var(--color-card-bg);
   color: var(--color-nav-inactive);
-  transition: background-color 200ms ease, border-color 200ms ease;
+  transition: background-color 625ms ease, border-color 625ms ease;
 }
 
 .case-study-next-card {
@@ -1558,7 +1558,7 @@ dialog.contact-native-dialog::backdrop {
   background-image: var(--color-card-bg);
   padding: 28px 24px;
   text-decoration: none;
-  transition: border-color 200ms ease, background-color 200ms ease;
+  transition: border-color 625ms ease, background-color 625ms ease;
 }
 
 @media (min-width: 768px) {
@@ -1639,10 +1639,10 @@ dialog.contact-native-dialog::backdrop {
   transition:
     translate 200ms ease,
     filter 200ms ease,
-    border-color 200ms ease,
-    background-color 200ms ease,
-    color 200ms ease,
-    box-shadow 200ms ease;
+    border-color 625ms ease,
+    background-color 625ms ease,
+    color 625ms ease,
+    box-shadow 625ms ease;
 }
 
 /* Keep fixed/absolute positioning intact on the popup close button */
